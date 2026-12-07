@@ -1,0 +1,24 @@
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 14px;
+}
+.page { -fx-background-color: #F4F6FA; }
+.card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(20, 43, 74, 0.12), 18, 0, 0, 4);
+}
+.title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #142B4A; }
+.subtitle { -fx-text-fill: #64748B; }
+.status { -fx-padding: 12; -fx-background-radius: 8; -fx-text-alignment: center; }
+.status-pending { -fx-background-color: #EFF6FF; -fx-text-fill: #2563EB; }
+.status-success { -fx-background-color: #F0FDF4; -fx-text-fill: #16A34A; }
+.status-error { -fx-background-color: #FEF2F2; -fx-text-fill: #DC2626; }
+.primary-button {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 8;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+}
+.primary-button:hover { -fx-background-color: #1D4ED8; }

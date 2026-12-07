@@ -1,0 +1,4 @@
+# MySQL database connection
+db.url=jdbc:mysql://localhost:3306/banking_management_system?connectTimeout=5000
+db.username=YOUR_USERNAME
+db.password=YOUR_PASSWORD

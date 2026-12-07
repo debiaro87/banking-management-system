@@ -1,0 +1,14 @@
+# Compiled Java files
+target/
+*.class
+
+# IntelliJ files
+.idea/
+*.iml
+
+# Private database configuration
+config/database.properties
+
+# Operating system files
+.DS_Store
+Thumbs.db
