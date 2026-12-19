@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.bank.controller.TellerDashboardController">
+
+    <left>
+        <VBox prefWidth="232" minWidth="220" styleClass="sidebar">
+            <Label text="BMS • Teller" styleClass="sidebar-brand"/>
+            <Label fx:id="sidebarUserLabel" text="Bank Teller" styleClass="sidebar-role" wrapText="true"/>
+            <Separator styleClass="sidebar-separator"/>
+            <Button fx:id="navOverview" text="Teller Overview" maxWidth="Infinity" onAction="#showOverview" styleClass="nav-button"/>
+            <Button fx:id="navOperations" text="Counter Transactions" maxWidth="Infinity" onAction="#showOperations" styleClass="nav-button"/>
+            <Button fx:id="navCustomersAccounts" text="Customers &amp; Accounts" maxWidth="Infinity" onAction="#showCustomersAccounts" styleClass="nav-button"/>
+            <Button fx:id="navHistory" text="Transaction History" maxWidth="Infinity" onAction="#showHistory" styleClass="nav-button"/>
+            <Button fx:id="navNotifications" text="Notifications" maxWidth="Infinity" onAction="#handleOpenNotifications" styleClass="nav-button"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Separator styleClass="sidebar-separator"/>
+            <Button text="BMS SecureID (Demo)" maxWidth="Infinity" onAction="#handleManageSecureId" styleClass="nav-button-footer"/>
+            <Button text="Change Password" maxWidth="Infinity" onAction="#handleChangePassword" styleClass="nav-button-footer"/>
+            <Button text="Logout" maxWidth="Infinity" onAction="#handleLogout" styleClass="nav-button-logout"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="topbar">
+                <Label fx:id="headerTitleLabel" text="Teller Overview" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="headerInfoLabel" text="Currency: ETB" styleClass="role-chip"/>
+            </HBox>
+
+            <StackPane VBox.vgrow="ALWAYS" styleClass="content-area">
+
+                <!-- 1. Overview Pane -->
+                <VBox fx:id="overviewPane" spacing="14">
+                    <HBox spacing="12">
+                        <VBox styleClass="kpi-card, kpi-card-blue" spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="ACTIVE CUSTOMERS" styleClass="kpi-label"/>
+                            <Label fx:id="statCustomersLabel" text="0" styleClass="card-value"/>
+                        </VBox>
+                        <VBox styleClass="kpi-card, kpi-card-green" spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="ACTIVE ACCOUNTS" styleClass="kpi-label"/>
+                            <Label fx:id="statAccountsLabel" text="0" styleClass="card-value"/>
+                        </VBox>
+                        <VBox styleClass="kpi-card, kpi-card-navy" spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="RECENT TRANSACTIONS SHOWN" styleClass="kpi-label"/>
+                            <Label fx:id="statRecentTxLabel" text="0" styleClass="card-value"/>
+                        </VBox>
+                    </HBox>
+
+                    <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT" styleClass="toolbar-card">
+                        <Label text="Quick Actions:" styleClass="card-title"/>
+                        <Button text="Process Deposit / Withdrawal / Transfer" onAction="#showOperations" styleClass="btn-primary"/>
+                        <Button text="Find Customer / Open Account" onAction="#showCustomersAccounts" styleClass="btn-secondary"/>
+                        <Button text="Refresh" onAction="#refreshOverview" styleClass="btn-secondary"/>
+                    </FlowPane>
+
+                    <VBox styleClass="card" spacing="10" VBox.vgrow="ALWAYS">
+                        <Label text="Recent Branch Transactions" styleClass="subsection-title"/>
+                        <TableView fx:id="overviewTxTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="ovTxRefCol" text="Reference #" prefWidth="150" minWidth="125"/>
+                                <TableColumn fx:id="ovTxTypeCol" text="Type" prefWidth="95" minWidth="80"/>
+                                <TableColumn fx:id="ovTxSourceCol" text="Source Acct" prefWidth="115" minWidth="95"/>
+                                <TableColumn fx:id="ovTxDestCol" text="Dest Acct" prefWidth="115" minWidth="95"/>
+                                <TableColumn fx:id="ovTxAmountCol" text="Amount (ETB)" prefWidth="125" minWidth="105"/>
+                                <TableColumn fx:id="ovTxStatusCol" text="Status" prefWidth="105" minWidth="90"/>
+                                <TableColumn fx:id="ovTxActorCol" text="Operator" prefWidth="90" minWidth="75"/>
+                                <TableColumn fx:id="ovTxTimeCol" text="Timestamp" prefWidth="140" minWidth="125"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+
+                <!-- 2. Counter Transactions Pane -->
+                <VBox fx:id="operationsPane" spacing="12" visible="false" managed="false">
+                    <VBox spacing="8" styleClass="toolbar-card">
+                        <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
+                            <Label text="Account Lookup:" styleClass="card-title"/>
+                            <TextField fx:id="lookupAccountField" promptText="Enter account number..." prefWidth="230"/>
+                            <Button text="Check Account" onAction="#handleLookupAccount" styleClass="btn-secondary"/>
+                        </FlowPane>
+                        <HBox styleClass="info-banner" alignment="CENTER_LEFT">
+                            <Label fx:id="lookupResultLabel" text="Enter an account number to inspect owner, status, and balance." styleClass="muted-text" wrapText="true"/>
+                        </HBox>
+                    </VBox>
+
+                    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                        <Tab text="Deposit Funds">
+                            <VBox alignment="TOP_LEFT">
+                                <VBox spacing="16" styleClass="card" maxWidth="540">
+                                    <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+                                    <VBox spacing="3">
+                                        <Label text="Cash Deposit (ETB)" styleClass="form-title"/>
+                                        <Label text="Credit an active customer account at the teller counter." styleClass="muted-text"/>
+                                    </VBox>
+                                    <GridPane hgap="14" vgap="12">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="150" prefWidth="165"/>
+                                            <ColumnConstraints hgrow="ALWAYS" minWidth="200"/>
+                                        </columnConstraints>
+                                        <Label text="Destination Account #:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                        <TextField fx:id="depositAccountField" promptText="e.g., 1001..." GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                        <Label text="Deposit Amount (ETB):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                        <TextField fx:id="depositAmountField" promptText="e.g., 1500.00" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="Description / Note:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                        <TextField fx:id="depositDescField" promptText="Optional note" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                    </GridPane>
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Button text="Process Deposit" onAction="#handleDeposit" styleClass="btn-primary"/>
+                                        <Button text="Clear" onAction="#clearDepositForm" styleClass="btn-secondary"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+                        </Tab>
+
+                        <Tab text="Withdraw Funds">
+                            <VBox alignment="TOP_LEFT">
+                                <VBox spacing="16" styleClass="card" maxWidth="540">
+                                    <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+                                    <VBox spacing="3">
+                                        <Label text="Cash Withdrawal (ETB)" styleClass="form-title"/>
+                                        <Label text="Debit funds from an active customer account with balance verification." styleClass="muted-text"/>
+                                    </VBox>
+                                    <GridPane hgap="14" vgap="12">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="150" prefWidth="165"/>
+                                            <ColumnConstraints hgrow="ALWAYS" minWidth="200"/>
+                                        </columnConstraints>
+                                        <Label text="Source Account #:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                        <TextField fx:id="withdrawAccountField" promptText="e.g., 1001..." GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                        <Label text="Withdrawal Amount (ETB):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                        <TextField fx:id="withdrawAmountField" promptText="e.g., 500.00" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="Description / Note:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                        <TextField fx:id="withdrawDescField" promptText="Optional note" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                    </GridPane>
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Button text="Process Withdrawal" onAction="#handleWithdraw" styleClass="btn-primary"/>
+                                        <Button text="Clear" onAction="#clearWithdrawForm" styleClass="btn-secondary"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+                        </Tab>
+
+                        <Tab text="Transfer Funds">
+                            <VBox alignment="TOP_LEFT">
+                                <VBox spacing="16" styleClass="card" maxWidth="540">
+                                    <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+                                    <VBox spacing="3">
+                                        <Label text="Atomic Account-to-Account Transfer (ETB)" styleClass="form-title"/>
+                                        <Label text="Moves funds atomically between two distinct active accounts." styleClass="muted-text"/>
+                                    </VBox>
+                                    <GridPane hgap="14" vgap="12">
+                                        <columnConstraints>
+                                            <ColumnConstraints minWidth="150" prefWidth="165"/>
+                                            <ColumnConstraints hgrow="ALWAYS" minWidth="200"/>
+                                        </columnConstraints>
+                                        <Label text="Source Account #:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                        <TextField fx:id="transferSourceField" promptText="Debit account #" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                        <Label text="Destination Account #:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                        <TextField fx:id="transferDestField" promptText="Credit account #" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                        <Label text="Transfer Amount (ETB):" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                        <TextField fx:id="transferAmountField" promptText="e.g., 2500.00" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                        <Label text="Description / Note:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                                        <TextField fx:id="transferDescField" promptText="Optional transfer memo" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                                    </GridPane>
+                                    <HBox spacing="10" alignment="CENTER_LEFT">
+                                        <Button text="Execute Transfer" onAction="#handleTransfer" styleClass="btn-primary"/>
+                                        <Button text="Clear" onAction="#clearTransferForm" styleClass="btn-secondary"/>
+                                    </HBox>
+                                </VBox>
+                            </VBox>
+                        </Tab>
+                    </TabPane>
+                </VBox>
+
+                <!-- 3. Customers & Accounts Pane -->
+                <SplitPane fx:id="customersAccountsPane" orientation="VERTICAL" dividerPositions="0.48" visible="false" managed="false">
+                    <VBox spacing="8" styleClass="card">
+                        <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+                            <Label text="Customers" styleClass="subsection-title"/>
+                            <TextField fx:id="customerSearchField" promptText="Search name, number, phone..." prefWidth="215"/>
+                            <Button text="Search" onAction="#searchCustomers" styleClass="btn-primary"/>
+                            <Button text="Register Customer" onAction="#handleRegisterCustomer" styleClass="btn-primary"/>
+                            <Button text="Edit Details" onAction="#handleEditCustomer" styleClass="btn-secondary"/>
+                            <Button text="Open Account" onAction="#handleOpenAccount" styleClass="btn-secondary"/>
+                        </FlowPane>
+                        <TableView fx:id="customersTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="custNumCol" text="Customer #" prefWidth="125" minWidth="105"/>
+                                <TableColumn fx:id="custNameCol" text="Full Name" prefWidth="195" minWidth="135"/>
+                                <TableColumn fx:id="custPhoneCol" text="Phone" prefWidth="130" minWidth="110"/>
+                                <TableColumn fx:id="custEmailCol" text="Email" prefWidth="185" minWidth="130"/>
+                                <TableColumn fx:id="custStatusCol" text="Status" prefWidth="105" minWidth="90"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                    <VBox spacing="8" styleClass="card">
+                        <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT">
+                            <Label text="Accounts" styleClass="subsection-title"/>
+                            <TextField fx:id="accountSearchField" promptText="Search account # or customer..." prefWidth="215"/>
+                            <ComboBox fx:id="accountStatusFilter" promptText="Status" prefWidth="120"/>
+                            <Button text="Search" onAction="#searchAccounts" styleClass="btn-primary"/>
+                            <Button text="Use in Deposit/Withdraw" onAction="#handleUseSelectedAccount" styleClass="btn-secondary"/>
+                        </FlowPane>
+                        <TableView fx:id="accountsTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="acctNumCol" text="Account #" prefWidth="140" minWidth="115"/>
+                                <TableColumn fx:id="acctCustCol" text="Customer" prefWidth="205" minWidth="140"/>
+                                <TableColumn fx:id="acctTypeCol" text="Type" prefWidth="105" minWidth="85"/>
+                                <TableColumn fx:id="acctBalanceCol" text="Balance (ETB)" prefWidth="145" minWidth="120"/>
+                                <TableColumn fx:id="acctStatusCol" text="Status" prefWidth="110" minWidth="95"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </SplitPane>
+
+                <!-- 4. Transaction History Pane -->
+                <VBox fx:id="historyPane" spacing="12" visible="false" managed="false">
+                    <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT" styleClass="toolbar-card">
+                        <TextField fx:id="txSearchField" promptText="Ref # or Account #" prefWidth="165"/>
+                        <ComboBox fx:id="txTypeFilter" promptText="Type" prefWidth="118"/>
+                        <ComboBox fx:id="txStatusFilter" promptText="Status" prefWidth="118"/>
+                        <DatePicker fx:id="txStartDate" promptText="From" prefWidth="122"/>
+                        <DatePicker fx:id="txEndDate" promptText="To" prefWidth="122"/>
+                        <Button text="Filter" onAction="#searchTransactions" styleClass="btn-primary"/>
+                        <Button text="Clear Filters" onAction="#handleClearTransactionFilters" styleClass="btn-secondary"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button text="View Receipt" onAction="#handleViewReceipt" styleClass="btn-secondary"/>
+                        <Button text="Reverse" onAction="#handleReverseTransaction" styleClass="btn-danger"/>
+                    </FlowPane>
+
+                    <TableView fx:id="transactionsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="txRefCol" text="Reference #" prefWidth="150" minWidth="125"/>
+                            <TableColumn fx:id="txTypeCol" text="Type" prefWidth="95" minWidth="80"/>
+                            <TableColumn fx:id="txSourceCol" text="Source Acct" prefWidth="115" minWidth="95"/>
+                            <TableColumn fx:id="txDestCol" text="Dest Acct" prefWidth="115" minWidth="95"/>
+                            <TableColumn fx:id="txAmountCol" text="Amount (ETB)" prefWidth="125" minWidth="105"/>
+                            <TableColumn fx:id="txStatusCol" text="Status" prefWidth="105" minWidth="90"/>
+                            <TableColumn fx:id="txActorCol" text="Operator" prefWidth="90" minWidth="75"/>
+                            <TableColumn fx:id="txTimeCol" text="Timestamp" prefWidth="140" minWidth="125"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </StackPane>
+        </VBox>
+    </center>
+</BorderPane>

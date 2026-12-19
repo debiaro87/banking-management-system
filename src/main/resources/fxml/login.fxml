@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.bank.controller.LoginController" styleClass="login-backdrop">
+    <VBox alignment="CENTER" spacing="18" maxWidth="440" maxHeight="560" styleClass="login-card">
+        <VBox spacing="10" alignment="CENTER">
+            <StackPane styleClass="login-emblem">
+                <SVGPath content="M12 2L2 7v2h20V7L12 2zm-8 9v7H2v2h20v-2h-2v-7h-2v7h-3v-7h-2v7h-3v-7H8v7H6v-7H4z"
+                         fill="#ffffff" scaleX="1.1" scaleY="1.1"/>
+            </StackPane>
+            <VBox spacing="3" alignment="CENTER">
+                <Label fx:id="bankTitleLabel" text="Banking Management System" styleClass="hero-title" wrapText="true" textAlignment="CENTER"/>
+                <Label fx:id="bankSubtitleLabel" text="Role-Based Desktop Banking Platform (ETB)" styleClass="muted-text" wrapText="true" textAlignment="CENTER"/>
+            </VBox>
+        </VBox>
+
+        <VBox spacing="12" fillWidth="true">
+            <VBox spacing="5">
+                <Label text="Username" styleClass="form-label"/>
+                <TextField fx:id="usernameField" promptText="Enter your username"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Password" styleClass="form-label"/>
+                <StackPane alignment="CENTER_RIGHT">
+                    <PasswordField fx:id="passwordField" promptText="Enter your password" styleClass="password-input"/>
+                    <TextField fx:id="passwordVisibleField" promptText="Enter your password"
+                               visible="false" managed="false" styleClass="password-input"/>
+                    <ToggleButton fx:id="togglePasswordButton" onAction="#handleTogglePasswordVisibility"
+                                  focusTraversable="false" styleClass="password-toggle-btn">
+                        <StackPane.margin>
+                            <Insets right="4"/>
+                        </StackPane.margin>
+                        <graphic>
+                            <SVGPath fx:id="togglePasswordIcon"
+                                     content="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"
+                                     scaleX="0.78" scaleY="0.78" styleClass="password-toggle-icon"/>
+                        </graphic>
+                    </ToggleButton>
+                </StackPane>
+            </VBox>
+        </VBox>
+
+        <Label fx:id="messageLabel" wrapText="true" maxWidth="372" textAlignment="CENTER"/>
+
+        <VBox spacing="10" fillWidth="true">
+            <Button text="Sign In" onAction="#handleLogin" defaultButton="true" maxWidth="Infinity" styleClass="btn-primary"/>
+            <HBox spacing="10" alignment="CENTER">
+                <Button text="Register Customer" onAction="#handleRegisterCustomer" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+
+        <Separator/>
+
+        <VBox spacing="6" alignment="CENTER" fillWidth="true">
+            <Button text="Fingerprint Login (Demo)" maxWidth="Infinity" onAction="#handleFingerprintDemoLogin" styleClass="btn-secondary"/>
+            <Label text="BMS SecureID — Simulated biometric authentication demo (for enrolled users)"
+                   styleClass="muted-caption" wrapText="true" textAlignment="CENTER"/>
+        </VBox>
+    </VBox>
+</StackPane>

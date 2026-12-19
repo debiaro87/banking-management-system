@@ -1,0 +1,7 @@
+# Copy this file to database.properties (excluded from Git) and set your local MySQL credentials.
+# Never commit real database passwords to version control.
+# Alternatively, set environment variables: BMS_DB_URL, BMS_DB_USER, BMS_DB_PASSWORD
+
+db.url=jdbc:mysql://localhost:3306/banking_management_system?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Addis_Ababa
+db.user=bms_app
+db.password=CHANGE_ME_LOCAL_PASSWORD

@@ -1,0 +1,8 @@
+# Copy this file to database.test.properties (excluded from Git) to run MySQL integration tests
+# against the isolated banking_management_system_test database.
+# Never point tests at production or real user data.
+# Alternatively, set environment variables: BMS_TEST_DB_URL, BMS_TEST_DB_USER, BMS_TEST_DB_PASSWORD
+
+db.url=jdbc:mysql://localhost:3306/banking_management_system_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Addis_Ababa
+db.user=bms_app
+db.password=CHANGE_ME_LOCAL_PASSWORD

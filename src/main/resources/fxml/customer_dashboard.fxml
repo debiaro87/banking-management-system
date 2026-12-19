@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.bank.controller.CustomerDashboardController">
+
+    <left>
+        <VBox prefWidth="232" minWidth="220" styleClass="sidebar">
+            <Label text="BMS • Customer" styleClass="sidebar-brand"/>
+            <Label fx:id="sidebarUserLabel" text="Customer Portal" styleClass="sidebar-role" wrapText="true"/>
+            <Separator styleClass="sidebar-separator"/>
+            <Button fx:id="navAccounts" text="My Accounts" maxWidth="Infinity" onAction="#showAccounts" styleClass="nav-button"/>
+            <Button fx:id="navStatements" text="Transactions &amp; Statements" maxWidth="Infinity" onAction="#showStatements" styleClass="nav-button"/>
+            <Button fx:id="navProfile" text="My Profile" maxWidth="Infinity" onAction="#showProfile" styleClass="nav-button"/>
+            <Button fx:id="navNotifications" text="Notifications" maxWidth="Infinity" onAction="#handleOpenNotifications" styleClass="nav-button"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Separator styleClass="sidebar-separator"/>
+            <Button text="BMS SecureID (Demo)" maxWidth="Infinity" onAction="#handleManageSecureId" styleClass="nav-button-footer"/>
+            <Button text="Change Password" maxWidth="Infinity" onAction="#handleChangePassword" styleClass="nav-button-footer"/>
+            <Button text="Logout" maxWidth="Infinity" onAction="#handleLogout" styleClass="nav-button-logout"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="topbar">
+                <Label fx:id="headerTitleLabel" text="My Accounts" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="headerInfoLabel" text="Currency: ETB" styleClass="role-chip"/>
+            </HBox>
+
+            <StackPane VBox.vgrow="ALWAYS" styleClass="content-area">
+
+                <!-- 1. My Accounts Pane -->
+                <VBox fx:id="accountsPane" spacing="14">
+                    <HBox spacing="12">
+                        <VBox styleClass="kpi-card, kpi-card-navy" spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="CUSTOMER NUMBER" styleClass="kpi-label"/>
+                            <Label fx:id="customerNumberLabel" text="-" styleClass="card-value-sm"/>
+                        </VBox>
+                        <VBox styleClass="kpi-card, kpi-card-blue" spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="MY ACCOUNTS" styleClass="kpi-label"/>
+                            <Label fx:id="accountCountLabel" text="0" styleClass="card-value"/>
+                        </VBox>
+                        <VBox styleClass="kpi-card, kpi-card-green" spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="TOTAL BALANCE (ETB)" styleClass="kpi-label"/>
+                            <Label fx:id="totalBalanceLabel" text="ETB 0.00" styleClass="card-value"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox styleClass="card" spacing="10" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label text="Your Bank Accounts" styleClass="subsection-title"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button text="View Account Statement" onAction="#handleViewSelectedAccountStatement" styleClass="btn-primary"/>
+                            <Button text="Refresh" onAction="#loadAccounts" styleClass="btn-secondary"/>
+                        </HBox>
+                        <TableView fx:id="accountsTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="acctNumCol" text="Account #" prefWidth="170" minWidth="130"/>
+                                <TableColumn fx:id="acctTypeCol" text="Account Type" prefWidth="135" minWidth="105"/>
+                                <TableColumn fx:id="acctBalanceCol" text="Balance (ETB)" prefWidth="175" minWidth="135"/>
+                                <TableColumn fx:id="acctStatusCol" text="Status" prefWidth="115" minWidth="95"/>
+                                <TableColumn fx:id="acctCreatedCol" text="Opened On" prefWidth="170" minWidth="140"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+
+                <!-- 2. Transactions & Statements Pane -->
+                <VBox fx:id="statementsPane" spacing="12" visible="false" managed="false">
+                    <FlowPane hgap="8" vgap="8" alignment="CENTER_LEFT" styleClass="toolbar-card">
+                        <TextField fx:id="txSearchField" promptText="Ref # or Account #" prefWidth="165"/>
+                        <ComboBox fx:id="txTypeFilter" promptText="Type" prefWidth="118"/>
+                        <ComboBox fx:id="txStatusFilter" promptText="Status" prefWidth="118"/>
+                        <DatePicker fx:id="txStartDate" promptText="From" prefWidth="122"/>
+                        <DatePicker fx:id="txEndDate" promptText="To" prefWidth="122"/>
+                        <Button text="Filter Statement" onAction="#searchTransactions" styleClass="btn-primary"/>
+                        <Button text="Clear Filters" onAction="#handleClearTransactionFilters" styleClass="btn-secondary"/>
+                        <Separator orientation="VERTICAL"/>
+                        <Button text="View Receipt" onAction="#handleViewReceipt" styleClass="btn-secondary"/>
+                    </FlowPane>
+
+                    <HBox spacing="14" styleClass="info-banner" alignment="CENTER_LEFT">
+                        <Label fx:id="statementSummaryLabel" text="Showing your own account activity." styleClass="card-title"/>
+                    </HBox>
+
+                    <TableView fx:id="transactionsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="txRefCol" text="Reference #" prefWidth="150" minWidth="125"/>
+                            <TableColumn fx:id="txTypeCol" text="Type" prefWidth="95" minWidth="80"/>
+                            <TableColumn fx:id="txSourceCol" text="Source Acct" prefWidth="115" minWidth="95"/>
+                            <TableColumn fx:id="txDestCol" text="Dest Acct" prefWidth="115" minWidth="95"/>
+                            <TableColumn fx:id="txAmountCol" text="Amount (ETB)" prefWidth="125" minWidth="105"/>
+                            <TableColumn fx:id="txStatusCol" text="Status" prefWidth="105" minWidth="90"/>
+                            <TableColumn fx:id="txActorCol" text="Handled By" prefWidth="95" minWidth="80"/>
+                            <TableColumn fx:id="txTimeCol" text="Timestamp" prefWidth="140" minWidth="125"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- 3. My Profile Pane -->
+                <VBox fx:id="profilePane" spacing="14" visible="false" managed="false" alignment="TOP_LEFT">
+                    <VBox spacing="16" styleClass="card" maxWidth="540">
+                        <padding><Insets top="22" right="24" bottom="22" left="24"/></padding>
+                        <VBox spacing="3">
+                            <Label text="Customer Profile Information" styleClass="form-title"/>
+                            <Label text="Customer number and legal name can only be modified by branch staff." styleClass="muted-text" wrapText="true"/>
+                        </VBox>
+                        <GridPane hgap="14" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints minWidth="130" prefWidth="140"/>
+                                <ColumnConstraints hgrow="ALWAYS" minWidth="220"/>
+                            </columnConstraints>
+                            <Label text="Customer Number:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                            <Label fx:id="profNumberLabel" text="-" styleClass="card-title" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                            <Label text="Full Name:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                            <Label fx:id="profNameLabel" text="-" styleClass="card-title" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                            <Label text="Phone*:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                            <TextField fx:id="profPhoneField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                            <Label text="Email:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                            <TextField fx:id="profEmailField" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                            <Label text="Address*:" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                            <TextField fx:id="profAddressField" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        </GridPane>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Button text="Save Contact Info" onAction="#handleSaveProfile" styleClass="btn-primary"/>
+                            <Button text="Change Password" onAction="#handleChangePassword" styleClass="btn-secondary"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+            </StackPane>
+        </VBox>
+    </center>
+</BorderPane>
